@@ -1,0 +1,19 @@
+package com.example.webapifinaltask.repository;
+
+import com.example.webapifinaltask.dto.Task;
+import com.example.webapifinaltask.mapper.TaskMapper;
+
+import java.util.List;
+
+public class TaskRepository {
+    private final TaskMapper taskMapper;
+    public TaskRepository(TaskMapper taskMapper) {this.taskMapper = taskMapper;}
+    public List<Task> findAll() {return taskMapper.getTaskList();}
+    public int insertNote(Task task) {
+        return taskMapper.insert(task);
+    }
+
+    public boolean delete(long id) {
+        return taskMapper.delete(id) == 1;
+    }
+}
