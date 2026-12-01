@@ -1,5 +1,7 @@
 package com.example.webapifinaltask.dto;
 
+import lombok.Data;
+
 import java.time.LocalDateTime;
 
 @Data
