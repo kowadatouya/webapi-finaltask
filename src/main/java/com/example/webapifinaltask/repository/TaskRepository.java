@@ -2,14 +2,16 @@ package com.example.webapifinaltask.repository;
 
 import com.example.webapifinaltask.dto.Task;
 import com.example.webapifinaltask.mapper.TaskMapper;
+import org.springframework.stereotype.Repository;
 
 import java.util.List;
 
+@Repository
 public class TaskRepository {
     private final TaskMapper taskMapper;
     public TaskRepository(TaskMapper taskMapper) {this.taskMapper = taskMapper;}
     public List<Task> findAll() {return taskMapper.getTaskList();}
-    public int insertNote(Task task) {
+    public int insertTask(Task task) {
         return taskMapper.insert(task);
     }
 
