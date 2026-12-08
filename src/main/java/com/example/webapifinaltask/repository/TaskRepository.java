@@ -18,4 +18,5 @@ public class TaskRepository {
     public boolean delete(long id) {
         return taskMapper.delete(id) == 1;
     }
+    public int update(Task task){return taskMapper.update(task);}
 }

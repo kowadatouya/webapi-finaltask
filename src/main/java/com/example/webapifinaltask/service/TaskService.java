@@ -24,4 +24,9 @@ public class TaskService {
         }
         return true;
     }
+
+    public Task update(Task task){
+        taskRepository.update(task);
+        return task;
+    }
 }

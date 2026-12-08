@@ -35,4 +35,10 @@ public class TaskController {
         taskService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @PutMapping()
+    public ResponseEntity<Task> update(@RequestBody Task task){
+        taskService.update(task);
+        return ResponseEntity.noContent().build();
+    }
 }
