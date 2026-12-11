@@ -36,7 +36,7 @@ public class TaskController {
         return ResponseEntity.noContent().build();
     }
 
-    @PutMapping()
+    @PutMapping("/{id}")
     public ResponseEntity<Task> update(@RequestBody Task task){
         taskService.update(task);
         return ResponseEntity.noContent().build();

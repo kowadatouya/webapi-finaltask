@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Todoリスト</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Todoリスト</h1>
+    <div class="input-group">
+        <input type="text" id="todoInput" placeholder="新しいタスクを入力..." onkeypress="handleKeyPress(event)">
+        <button onclick="addTodo()">追加</button>
+    </div>
+    <ul id="todoList"></ul>
+</div>
+
+<script>
+    // Spring Boot側のエンドポイントURL（必要に応じて変更してください）
+    const API_URL = '/api/tasks';
+
+    // ページ読み込み時にTodo一覧を取得
+    document.addEventListener('DOMContentLoaded', fetchTodos);
+
+    // 1. 一覧取得 (GET)
+    async function fetchTodos() {
+        try {
+            const response = await fetch(API_URL);
+            const todos = await response.json();
+            renderTodos(todos);
+        } catch (error) {
+            console.error('取得エラー:', error);
+        }
+    }
+
+    // 画面描画処理
+    function renderTodos(todos) {
+        const list = document.getElementById('todoList');
+        list.innerHTML = '';
+
+        todos.forEach(todo => {
+            const li = document.createElement('li');
+
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'todo-content';
+            contentDiv.onclick = () => toggleTodo(todo.id, todo.title, !todo.completed);
+
+            const checkbox = document.createElement('input');
+            checkbox.type = 'checkbox';
+            checkbox.checked = todo.completed;
+
+            const span = document.createElement('span');
+            span.textContent = todo.title;
+            if (todo.completed) {
+                span.classList.add('completed');
+            }
+
+            contentDiv.appendChild(checkbox);
+            contentDiv.appendChild(span);
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = '削除';
+            deleteBtn.className = 'delete-btn';
+            deleteBtn.onclick = () => deleteTodo(todo.id);
+
+            li.appendChild(contentDiv);
+            li.appendChild(deleteBtn);
+            list.appendChild(li);
+        });
+    }
+
+    // 2. 新規追加 (POST)
+    async function addTodo() {
+        const input = document.getElementById('todoInput');
+        const title = input.value.trim();
+        if (!title) return;
+
+        try {
+            await fetch(API_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title, completed: false })
+            });
+            input.value = '';
+            fetchTodos();
+        } catch (error) {
+            console.error('追加エラー:', error);
+        }
+    }
+
+    // 3. 完了状態の切り替え (PUT)
+    async function toggleTodo(id, title, completed) {
+        try {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title: title, completed: completed })
+            });
+            fetchTodos();
+        } catch (error) {
+            console.error('更新エラー:', error);
+        }
+    }
+
+    // 4. 削除 (DELETE)
+    async function deleteTodo(id) {
+        try {
+            await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+            fetchTodos();
+        } catch (error) {
+            console.error('削除エラー:', error);
+        }
+    }
+
+    // Enterキーでの追加に対応
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            addTodo();
+        }
+    }
+</script>
+</body>
+</html>
