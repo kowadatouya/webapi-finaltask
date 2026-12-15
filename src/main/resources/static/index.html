@@ -4,24 +4,162 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Todoリスト</title>
-    <link rel="stylesheet" href="style.css">
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: #f4f7f6;
+            color: #333;
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .container {
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-top: 0;
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eee;
+        }
+        .form-full {
+            grid-column: span 2;
+        }
+        input[type="text"], input[type="datetime-local"], select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 4px;
+            background-color: #3498db;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        button:hover {
+            background-color: #2980b9;
+        }
+        ul {
+            list-style-type: none;
+            padding: 0;
+            margin: 0;
+        }
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 15px 10px;
+            border-bottom: 1px solid #eee;
+            gap: 15px;
+        }
+        li:last-child {
+            border-bottom: none;
+        }
+        .todo-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+        }
+        .todo-content input[type="checkbox"] {
+            margin-top: 5px;
+            transform: scale(1.2);
+        }
+        .task-details {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .task-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .task-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .badge {
+            font-size: 12px;
+            padding: 2px 8px;
+            border-radius: 12px;
+            background-color: #e0e6ed;
+            color: #2c3e50;
+        }
+        .badge-status {
+            background-color: #ffeaa7;
+            color: #d35400;
+            font-weight: bold;
+        }
+        .task-meta {
+            font-size: 12px;
+            color: #666;
+        }
+        .task-desc {
+            font-size: 13px;
+            color: #555;
+        }
+        .completed .task-name,
+        .completed .task-desc {
+            text-decoration: line-through;
+            color: #999;
+        }
+        .delete-btn {
+            background-color: #e74c3c;
+            padding: 6px 12px;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .delete-btn:hover {
+            background-color: #c0392b;
+        }
+    </style>
 </head>
 <body>
 
 <div class="container">
     <h1>Todoリスト</h1>
-    <div class="input-group">
-        <input type="text" id="todoInput" placeholder="新しいタスクを入力..." onkeypress="handleKeyPress(event)">
-        <button onclick="addTodo()">追加</button>
+
+    <div class="form-grid">
+        <input type="text" id="nameInput" class="form-full" placeholder="タスク名（必須）">
+        <input type="text" id="categoryInput" placeholder="カテゴリ（例: 300）">
+        <input type="text" id="managerInput" placeholder="担当者（例: 小和田）">
+        <select id="statusInput">
+            <option value="高">優先度: 高</option>
+            <option value="中" selected>優先度: 中</option>
+            <option value="低">優先度: 低</option>
+        </select>
+        <input type="datetime-local" id="deadlineInput" title="期限">
+        <input type="text" id="descInput" class="form-full" placeholder="詳細・メモ">
+        <button class="form-full" onclick="addTodo()">タスクを追加</button>
     </div>
+
     <ul id="todoList"></ul>
 </div>
 
 <script>
-    // Spring Boot側のエンドポイントURL（必要に応じて変更してください）
+    // TaskControllerの @RequestMapping に合わせて変更してください（例: '/api/todos' や '/tasks'）
     const API_URL = '/api/tasks';
 
-    // ページ読み込み時にTodo一覧を取得
     document.addEventListener('DOMContentLoaded', fetchTodos);
 
     // 1. 一覧取得 (GET)
@@ -35,6 +173,12 @@
         }
     }
 
+    // 日時フォーマット整形用
+    function formatDateTime(dateStr) {
+        if (!dateStr) return 'なし';
+        return dateStr.replace('T', ' ').substring(0, 16);
+    }
+
     // 画面描画処理
     function renderTodos(todos) {
         const list = document.getElementById('todoList');
@@ -45,20 +189,45 @@
 
             const contentDiv = document.createElement('div');
             contentDiv.className = 'todo-content';
-            contentDiv.onclick = () => toggleTodo(todo.id, todo.title, !todo.completed);
+            if (todo.completed) {
+                contentDiv.classList.add('completed');
+            }
+            contentDiv.onclick = () => toggleTodo(todo);
 
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = todo.completed;
 
-            const span = document.createElement('span');
-            span.textContent = todo.title;
-            if (todo.completed) {
-                span.classList.add('completed');
+            const detailsDiv = document.createElement('div');
+            detailsDiv.className = 'task-details';
+
+            // 1行目：タスク名・カテゴリ・ステータス
+            const headerDiv = document.createElement('div');
+            headerDiv.className = 'task-header';
+            headerDiv.innerHTML = `
+                <span class="task-name">${todo.name || '（名称なし）'}</span>
+                ${todo.category ? `<span class="badge">カテゴリ: ${todo.category}</span>` : ''}
+                ${todo.status ? `<span class="badge badge-status">${todo.status}</span>` : ''}
+            `;
+
+            // 2行目：担当者・期限
+            const metaDiv = document.createElement('div');
+            metaDiv.className = 'task-meta';
+            metaDiv.textContent = `担当: ${todo.manager || '未定'} ｜ 期限: ${formatDateTime(todo.deadline)}`;
+
+            detailsDiv.appendChild(headerDiv);
+            detailsDiv.appendChild(metaDiv);
+
+            // 3行目：詳細（ある場合のみ）
+            if (todo.description) {
+                const descDiv = document.createElement('div');
+                descDiv.className = 'task-desc';
+                descDiv.textContent = todo.description;
+                detailsDiv.appendChild(descDiv);
             }
 
             contentDiv.appendChild(checkbox);
-            contentDiv.appendChild(span);
+            contentDiv.appendChild(detailsDiv);
 
             const deleteBtn = document.createElement('button');
             deleteBtn.textContent = '削除';
@@ -71,32 +240,57 @@
         });
     }
 
-    // 2. 新規追加 (POST)
+    // 2. 新規追加 (POST /create)
     async function addTodo() {
-        const input = document.getElementById('todoInput');
-        const title = input.value.trim();
-        if (!title) return;
+        const name = document.getElementById('nameInput').value.trim();
+        if (!name) {
+            alert('タスク名を入力してください');
+            return;
+        }
+
+        const deadlineVal = document.getElementById('deadlineInput').value;
+
+        const payload = {
+            name: name,
+            category: document.getElementById('categoryInput').value.trim() || null,
+            manager: document.getElementById('managerInput').value.trim() || null,
+            status: document.getElementById('statusInput').value,
+            deadline: deadlineVal ? deadlineVal + ':00' : null, // LocalDateTime形式に合わせる
+            description: document.getElementById('descInput').value.trim() || null,
+            completed: false
+        };
 
         try {
-            await fetch(API_URL, {
+            await fetch(`${API_URL}/create`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: title, completed: false })
+                body: JSON.stringify(payload)
             });
-            input.value = '';
+            // 入力欄クリア
+            document.getElementById('nameInput').value = '';
+            document.getElementById('categoryInput').value = '';
+            document.getElementById('managerInput').value = '';
+            document.getElementById('deadlineInput').value = '';
+            document.getElementById('descInput').value = '';
             fetchTodos();
         } catch (error) {
             console.error('追加エラー:', error);
         }
     }
 
-    // 3. 完了状態の切り替え (PUT)
-    async function toggleTodo(id, title, completed) {
+    // 3. 完了状態の切り替え (PUT /{id})
+    async function toggleTodo(todo) {
+        // Controllerのupdate(@RequestBody Task task)がIDや他フィールドも必要とするため全体を送る
+        const updatedTask = {
+            ...todo,
+            completed: !todo.completed
+        };
+
         try {
-            await fetch(`${API_URL}/${id}`, {
+            await fetch(`${API_URL}/${todo.id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ title: title, completed: completed })
+                body: JSON.stringify(updatedTask)
             });
             fetchTodos();
         } catch (error) {
@@ -104,7 +298,7 @@
         }
     }
 
-    // 4. 削除 (DELETE)
+    // 4. 削除 (DELETE /{id})
     async function deleteTodo(id) {
         try {
             await fetch(`${API_URL}/${id}`, {
@@ -115,13 +309,7 @@
             console.error('削除エラー:', error);
         }
     }
-
-    // Enterキーでの追加に対応
-    function handleKeyPress(event) {
-        if (event.key === 'Enter') {
-            addTodo();
-        }
-    }
 </script>
+
 </body>
 </html>

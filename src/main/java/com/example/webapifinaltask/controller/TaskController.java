@@ -21,7 +21,7 @@ public class TaskController {
         return ResponseEntity.ok(tasks);
     }
 
-    @PostMapping
+    @PostMapping("/create")
     public ResponseEntity<Task> createTask(@RequestBody Task task,
                                            UriComponentsBuilder uriBuilder) {
         Task createdTask = taskService.saveTask(task);

@@ -7,7 +7,7 @@ import java.util.List;
 
 @Mapper
 public interface TaskMapper {
-    @Select("SELECT id, category, name, description, deadline, manager, status, completed created_at FROM tasks ORDER BY created_at DESC")
+    @Select("SELECT id, category, name, description, deadline, manager, status, completed, created_at FROM tasks ORDER BY created_at DESC")
     List<Task> getTaskList();
 
     @Insert("INSERT INTO tasks (category, name, description, deadline, manager, status) VALUES (#{category}, #{name}, #{description}, #{deadline}, #{manager}, #{status})")
