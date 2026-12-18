@@ -11,6 +11,7 @@ public class TaskRepository {
     private final TaskMapper taskMapper;
     public TaskRepository(TaskMapper taskMapper) {this.taskMapper = taskMapper;}
     public List<Task> findAll() {return taskMapper.getTaskList();}
+    public List<Task> completeAll() {return taskMapper.completedTaskList();}
     public int insertTask(Task task) {
         return taskMapper.insert(task);
     }

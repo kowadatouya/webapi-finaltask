@@ -21,6 +21,12 @@ public class TaskController {
         return ResponseEntity.ok(tasks);
     }
 
+    @GetMapping("/complete")
+    public ResponseEntity<List<Task>> completeTasks() {
+        List<Task> tasks = taskService.completeAll();
+        return ResponseEntity.ok(tasks);
+    }
+
     @PostMapping("/create")
     public ResponseEntity<Task> createTask(@RequestBody Task task,
                                            UriComponentsBuilder uriBuilder) {

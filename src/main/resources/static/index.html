@@ -132,6 +132,39 @@
         .delete-btn:hover {
             background-color: #c0392b;
         }
+
+        .sticky-notes-container {
+            position: fixed;
+            top: 25%;
+            right: 0;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 12px; /* 付箋同士の縦の隙間 */
+        }
+
+        /* 付箋の基本デザイン */
+        .sticky-note {
+            display: flex;
+            align-items: center;
+            width: 20px; /* 飛び出た時の全体の幅 */
+            padding: 34px 8px;
+            margin-right: 852px;
+            color: #fff;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 15px;
+            border-radius: 8px 0 0 8px; /* 左側だけ角丸にする */
+            box-shadow: -2px 3px 6px rgba(0, 0, 0, 0.15);
+        }
+
+        /* 付箋ごとのカラーバリエーション */
+        .note-pink {
+            background-color: #e84393;
+        }
+        .note-green {
+            background-color: #00b894;
+        }
     </style>
 </head>
 <body>
@@ -151,6 +184,16 @@
         <input type="datetime-local" id="deadlineInput" title="期限">
         <input type="text" id="descInput" class="form-full" placeholder="詳細・メモ">
         <button class="form-full" onclick="addTodo()">タスクを追加</button>
+    </div>
+
+    <div class="sticky-notes-container">
+        <a class="sticky-note note-green">
+            <span>進行中</span>
+        </a>
+        <a class="sticky-note note-pink">
+            <span>完了済</span>
+        </a>
+
     </div>
 
     <ul id="todoList"></ul>
@@ -284,6 +327,7 @@
         const updatedTask = {
             ...todo,
             completed: !todo.completed
+
         };
 
         try {

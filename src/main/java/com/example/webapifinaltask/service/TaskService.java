@@ -14,6 +14,9 @@ public class TaskService {
     public List<Task> findAll() {
         return taskRepository.findAll();
     }
+    public List<Task> completeAll() {
+        return taskRepository.completeAll();
+    }
     public Task saveTask(Task task){
         taskRepository.insertTask(task);
         return task;
